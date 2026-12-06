@@ -1,4 +1,4 @@
-FROM alpine:3.21
+FROM alpine:3.25
 
 # ---- Minimal required tools ----
 RUN apk add --no-cache docker-cli
@@ -7,9 +7,9 @@ RUN apk add --no-cache docker-cli
 COPY revive.sh /usr/local/bin/revive.sh
 RUN chmod +x /usr/local/bin/revive.sh
 
-# Healthcheck
+# Healthcheck: healthy only if the Docker API is reachable through the socket
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD pgrep -f /usr/local/bin/revive.sh || exit 1
+  CMD ["docker", "version", "--format", "{{.Server.Version}}"]
 
 # Set default command
 CMD ["/usr/local/bin/revive.sh"]
